@@ -1,0 +1,791 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>라면 마스터</title>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Jua&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+body.cartoon{--r:18px;--bd:3px solid #5a3a22;--sh:0 4px 0 #5a3a22;--bg:#ffe9b8;--card:#fff7e0;--pri:#ff6b3d;--font:"Jua","Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+body.dot{--r:0px;--bd:4px solid #1b1b2f;--sh:4px 4px 0 #1b1b2f;--bg:#6bc5a0;--card:#f4f1de;--pri:#e63946;--font:"DotGothic16","Galmuri11",monospace}
+html,body{margin:0;height:100%;background:var(--bg);font-family:var(--font);color:#2b2118;overflow:hidden;touch-action:manipulation}
+#app{max-width:480px;margin:0 auto;height:100%;display:flex;flex-direction:column;padding:10px;gap:8px;position:relative;overflow-y:auto}
+#app.shk{animation:shk .35s}
+@keyframes shk{0%,100%{transform:translate(0)}20%{transform:translate(-6px,3px)}40%{transform:translate(6px,-3px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(4px,2px)}}
+.card{background:var(--card);border:var(--bd);border-radius:var(--r);box-shadow:var(--sh);padding:10px}
+button{font-family:inherit;font-size:18px;padding:11px;border:var(--bd);border-radius:var(--r);box-shadow:var(--sh);background:var(--pri);color:#fff;cursor:pointer}
+button:active{transform:translateY(3px);box-shadow:none}
+button.alt{background:#fff;color:#2b2118}
+button.on{background:#ffd166;color:#2b2118}
+button.hot{background:#e63946;animation:glow .4s infinite alternate}
+button:disabled{opacity:.4}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.col{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.center{text-align:center}
+.title{font-size:38px;text-align:center;margin:18px 0 4px}
+.small{font-size:13px;opacity:.7;text-align:center}
+.top{display:flex;gap:6px;align-items:center}
+.top button{padding:6px 12px;flex:none}
+#hud{flex:1;text-align:center;font-size:15px}
+.bar{height:20px;background:#fff;border:var(--bd);border-radius:var(--r);position:relative;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:#4ecdc4;width:0}
+.bar i.red{background:#ff595e}
+.bar b{position:absolute;top:0;bottom:0;width:4px;background:#e63946;transform:translateX(-2px)}
+.g{display:flex;align-items:center;gap:8px;font-size:15px}.g span{width:48px}.g .bar{flex:1}
+.tmw{display:none;align-items:center;gap:8px;font-size:15px}.tmw span{width:48px}.tmw .bar{flex:1}
+.bar.tm{height:28px}
+.bar.tm u{position:absolute;top:0;bottom:0}
+.zo{background:#ffe08a}.zg{background:#7bd88f}.zp{background:#2ecc71;box-shadow:0 0 6px #2ecc71}
+.bar.tm em{position:absolute;top:-2px;bottom:-2px;width:6px;background:#222;transform:translateX(-3px);border-radius:2px}
+#queue{display:flex;gap:6px;min-height:80px}
+.qc{flex:1;min-width:0;max-width:92px;background:var(--card);border:var(--bd);border-radius:var(--r);padding:3px 1px 11px;text-align:center;font-size:12px;position:relative;line-height:1.25}
+.qc .e{font-size:22px}
+.qc .pb{position:absolute;left:4px;right:4px;bottom:3px;height:6px;background:#fff;border:1px solid #0004}
+.qc .pb i{display:block;height:100%;background:#4ecdc4}
+.qc.low .pb i{background:#ff595e}
+.qc.low{animation:shk .4s infinite}
+.qc.vip{background:#fff0a8}.qc.rush{background:#ffd9d9}
+#pots{display:flex;gap:6px}
+.pc{flex:1;min-width:0;position:relative;background:var(--card);border:var(--bd);border-radius:var(--r);padding:5px 3px;text-align:center;font-size:12px;cursor:pointer;line-height:1.3}
+.pc.sel{outline:4px solid #ffd166;outline-offset:2px}
+.pc.need{animation:glow .5s infinite alternate}
+.pc.alert{animation:shk .3s infinite;background:#ffd0d0}
+@keyframes glow{to{background:#fff1a8}}
+.pw{position:relative;height:76px;border:var(--bd);border-radius:0 0 var(--r) var(--r);overflow:hidden;background:#fff3;margin:3px 0}
+.pw.shake{animation:shk .15s infinite}
+.water{position:absolute;left:0;right:0;bottom:0;height:0;background:#6ec6ff;transition:background .4s}
+.mk{position:absolute;left:0;right:0;border-top:3px dashed #2a6fdb;bottom:60%}
+.noodle{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:34px;opacity:0}
+.fl{height:20px;font-size:16px;opacity:0}
+.pi{position:absolute;top:0;right:3px;font-size:18px}
+.hint{text-align:center;min-height:36px;font-size:15px}
+.ov{position:fixed;inset:0;background:#0007;display:flex;align-items:center;justify-content:center;padding:20px;z-index:9}
+.box{width:100%;max-width:360px;text-align:center}
+.stars{font-size:34px;color:#f2a900}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+input{font-family:inherit;font-size:24px;padding:10px;text-align:center;border:var(--bd);border-radius:var(--r);width:100%}
+#fxl{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}
+.fx{position:absolute;left:50%;top:32%;white-space:nowrap;font-size:28px;color:#fff;text-shadow:0 0 4px #000,0 0 8px #000;animation:up 1.1s forwards}
+.fx.big{font-size:40px;color:#ffd166}.fx.bad{color:#ff7b7b}.fx.good{color:#8ff0a4}
+@keyframes up{0%{opacity:0;transform:translate(-50%,20px) scale(.6)}15%{opacity:1;transform:translate(-50%,0) scale(1.2)}100%{opacity:0;transform:translate(-50%,-80px) scale(1)}}
+.cf{position:absolute;top:-30px;font-size:24px;animation:fall 1.5s linear forwards}
+@keyframes fall{to{transform:translateY(108vh) rotate(360deg)}}
+#vig{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 80px 20px rgba(255,0,0,.55);opacity:0;transition:opacity .2s;z-index:8}
+#vig.on{opacity:1;animation:pulse .5s infinite alternate}
+@keyframes pulse{to{opacity:.35}}
+</style>
+</head>
+<body class="cartoon">
+<div id="app"></div>
+<div id="fxl"></div>
+<div id="vig"></div>
+<script src="peerjs.min.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';document.head.appendChild(s)"></script>
+<script>
+const $=(s,r=document)=>r.querySelector(s);
+const SAVE='ramen_save_v1';
+let save=Object.assign({style:'cartoon',sound:true,coins:0,best:{biz:0,time:0},missions:[],pot:0,owned:[0],stove:false},JSON.parse(localStorage.getItem(SAVE)||'{}'));
+const persist=()=>{try{localStorage.setItem(SAVE,JSON.stringify(save))}catch(e){}};
+const applyStyle=()=>{document.body.className=save.style};
+applyStyle();
+document.oncontextmenu=e=>e.preventDefault();
+
+/* ---------- 데이터 ---------- */
+const RAMEN=[
+ {n:'순한라면',e:'🍜',c:'#f4d58d',spd:1},
+ {n:'불꽃라면',e:'🌶️',c:'#e5383b',spd:1.15},
+ {n:'짜장면발',e:'🍝',c:'#4a2f1d',spd:.9},
+ {n:'치즈라면',e:'🧀',c:'#ffd166',spd:1}];
+const DON=[{n:'꼬들',t:65},{n:'보통',t:80},{n:'푹퍼진',t:92}];
+const TOP=[{n:'계란',e:'🥚'},{n:'파',e:'🧅'},{n:'치즈',e:'🧀'},{n:'고추',e:'🌶️'}];
+const POTS=[{n:'기본 냄비',c:'#b0b7c3',p:0},{n:'빨간 냄비',c:'#e5383b',p:100},{n:'황금 냄비',c:'#f2c94c',p:300}];
+const MISSIONS=[
+ {rm:0,dn:1,tops:[]},
+ {rm:0,dn:0,tops:[0]},
+ {rm:1,dn:1,tops:[0,1]},
+ {rm:0,dn:2,tops:[1]},
+ {rm:2,dn:0,tops:[0]},
+ {rm:3,dn:1,tops:[2],lim:60},
+ {rm:1,dn:0,tops:[0,3],lim:50},
+ {rm:2,dn:1,tops:[0,1],lim:45},
+ {rm:3,dn:2,tops:[0,2],lim:40},
+ {rm:1,dn:1,tops:[0,1,2,3],lim:40}];
+const WT=60;
+const COMMENT=['','😡 다시 만들어 주세요…','😕 별로예요','🙂 괜찮네요','😋 맛있어요!','🤩 인생 라면!'];
+const stars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
+const PHASE_TXT={idle:'대기',water:'물 붓기',boil:'끓이는 중',noodle:'면 넣기!',soup:'스프 넣기!',cook:'조리 중',top:'토핑!'};
+
+function mk(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function genOrder(r,force){
+ const rm=Math.floor(r()*4),dn=Math.floor(r()*3);
+ let k=Math.floor(r()*3)+(r()<.3?1:0);
+ const f=r();
+ const flag=force||(f<.1?'vip':f<.28?'rush':'');
+ if(flag==='vip')k=Math.max(k,3);
+ const tops=[];
+ while(tops.length<Math.min(k,4)){const x=Math.floor(r()*4);if(!tops.includes(x))tops.push(x)}
+ return{rm,dn,tops,flag};
+}
+
+/* ---------- 소리 / 배경음악 ---------- */
+let AC;
+function beep(f=600,d=.1,t='square',v=.05){
+ if(!save.sound)return;
+ try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+  const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;g.gain.value=v;
+  o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}
+}
+let bgmOn=false,bgmStep=0,bgmT=0;
+function bgmStop(){bgmOn=false;clearTimeout(bgmT)}
+function bgmStart(){bgmStop();bgmOn=true;bgmStep=0;bgmLoop()}
+function bgmLoop(){
+ if(!bgmOn)return;
+ const live=G&&!G.ended&&!paused;
+ const u=live?(G.rush?1:Math.min(1,G.queue.length/5)):0;
+ if(save.sound&&live){
+  const N=[0,3,7,10,12,10,7,3][bgmStep%8];
+  beep(196*Math.pow(2,N/12),.1,'triangle',.02);
+  if(bgmStep%4===0)beep(98,.18,'sine',.03);
+  if(u>.7&&bgmStep%2===1)beep(784,.04,'square',.012);
+ }
+ bgmStep++;
+ bgmT=setTimeout(bgmLoop,300-u*150);
+}
+
+/* ---------- 연출 ---------- */
+function fx(text,cls=''){
+ const l=$('#fxl');if(!l)return;
+ const d=document.createElement('div');d.className='fx '+cls;d.textContent=text;
+ d.style.marginLeft=((Math.random()*120-60)|0)+'px';
+ d.style.top=(28+Math.random()*10)+'%';
+ l.appendChild(d);setTimeout(()=>d.remove(),1150);
+}
+function shake(){const a=$('#app');if(!a)return;a.classList.remove('shk');void a.offsetWidth;a.classList.add('shk')}
+function confetti(n=24){
+ const l=$('#fxl');if(!l)return;
+ const em=['🎉','✨','⭐','🍜','🔥'];
+ for(let i=0;i<n;i++){
+  const s=document.createElement('span');s.className='cf';s.textContent=em[i%em.length];
+  s.style.left=(Math.random()*100)+'%';s.style.animationDelay=(Math.random()*.5)+'s';
+  l.appendChild(s);setTimeout(()=>s.remove(),2200);
+ }
+}
+
+/* ---------- 화면: 메뉴 ---------- */
+const app=$('#app');
+let G=null,last=0,paused=false;
+
+function menu(){
+ bgmStop();G=null;paused=false;closeNet();
+ const v=$('#vig');if(v)v.classList.remove('on');
+ app.innerHTML=`
+ <div class="title">🍜 라면 마스터</div>
+ <div class="card center">💰 ${save.coins}</div>
+ <button id="b1">🍳 혼자하기</button>
+ <button id="b2">⚔️ 대결하기</button>
+ <button id="b3" class="alt">🛒 상점</button>
+ <button id="b4" class="alt">⚙️ 설정</button>
+ <div class="small">※ 게임 속 라면 이름은 모두 가상입니다</div>`;
+ $('#b1').onclick=solo;$('#b2').onclick=battleMenu;$('#b3').onclick=shop;$('#b4').onclick=settings;
+}
+function back(){return `<div class="top"><button id="bk" class="alt">◀</button><div id="hud"></div></div>`}
+function solo(){
+ app.innerHTML=back()+`
+ <div class="title" style="font-size:28px">혼자하기</div>
+ <button id="m1">🏪 영업형<br><small>냄비 여러 개 · 손님이 쭉쭉 · 화난 손님 3번이면 끝</small></button>
+ <button id="m2">🎯 미션형<br><small>10개 미션 · 별 3개 이상이면 클리어</small></button>
+ <button id="m3">⏱️ 타임어택<br><small>90초! 마지막 15초는 러시 타임(점수 2배)</small></button>
+ <div class="card center small">최고기록 · 영업 💰${save.best.biz} · 타임어택 ${save.best.time}점</div>`;
+ $('#bk').onclick=menu;
+ $('#m1').onclick=()=>startGame('biz');
+ $('#m2').onclick=missionList;
+ $('#m3').onclick=()=>startGame('time');
+}
+function missionList(){
+ let h=back()+`<div class="title" style="font-size:28px">미션</div><div class="grid">`;
+ MISSIONS.forEach((m,i)=>{
+  const open=i===0||(save.missions[i-1]||0)>=3;
+  h+=`<button data-i="${i}" class="${open?'':'alt'}" ${open?'':'disabled'}>${open?'미션 '+(i+1):'🔒'}<br><small>${stars(save.missions[i]||0)}</small></button>`;
+ });
+ app.innerHTML=h+`</div>`;
+ $('#bk').onclick=solo;
+ app.querySelectorAll('.grid button').forEach(b=>b.onclick=()=>startGame('mission',{mi:+b.dataset.i}));
+}
+function settings(){
+ app.innerHTML=back()+`
+ <div class="title" style="font-size:28px">설정</div>
+ <div class="card"><div class="center">그림 스타일</div>
+  <div class="row" style="margin-top:8px"><button id="s1" class="${save.style==='cartoon'?'on':'alt'}">🎨 만화</button><button id="s2" class="${save.style==='dot'?'on':'alt'}">👾 도트</button></div></div>
+ <div class="card"><div class="center">소리</div>
+  <div class="row" style="margin-top:8px"><button id="a1" class="${save.sound?'on':'alt'}">켜기</button><button id="a2" class="${!save.sound?'on':'alt'}">끄기</button></div></div>`;
+ $('#bk').onclick=menu;
+ $('#s1').onclick=()=>{save.style='cartoon';persist();applyStyle();settings()};
+ $('#s2').onclick=()=>{save.style='dot';persist();applyStyle();settings()};
+ $('#a1').onclick=()=>{save.sound=true;persist();beep();settings()};
+ $('#a2').onclick=()=>{save.sound=false;persist();settings()};
+}
+function shop(){
+ let h=back()+`<div class="title" style="font-size:28px">🛒 상점</div><div class="card center">💰 ${save.coins}</div>`;
+ POTS.forEach((p,i)=>{
+  const own=save.owned.includes(i);
+  h+=`<button data-p="${i}" class="${save.pot===i?'on':own?'alt':''}"><span style="color:${p.c}">●</span> ${p.n} ${own?(save.pot===i?'(사용 중)':'(사용하기)'):'· 💰'+p.p}</button>`;
+ });
+ h+=`<button id="st" class="${save.stove?'on':''}" ${save.stove?'disabled':''}>🔥 3구 가스레인지 · 냄비 3개 동시 조리 ${save.stove?'(보유)':'· 💰250'}</button>`;
+ app.innerHTML=h;
+ $('#bk').onclick=menu;
+ app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{
+  const i=+b.dataset.p;
+  if(!save.owned.includes(i)){if(save.coins<POTS[i].p){beep(150,.2);return}save.coins-=POTS[i].p;save.owned.push(i)}
+  save.pot=i;persist();beep(800);shop();
+ });
+ $('#st').onclick=()=>{if(save.coins<250){beep(150,.2);return}save.coins-=250;save.stove=true;persist();beep(800);shop()};
+}
+
+/* ---------- 대결 메뉴 / 네트워크 ---------- */
+let NET=null,CUR=[],cancelled=false;
+function destroyCur(){CUR.forEach(p=>{try{p.destroy()}catch(e){}});CUR=[]}
+function closeNet(){try{if(NET){NET.conn.close();NET.peer.destroy()}}catch(e){}NET=null;destroyCur()}
+function netSend(o){try{if(NET&&NET.conn&&NET.conn.open)NET.conn.send(o)}catch(e){}}
+function battleMenu(){
+ closeNet();
+ app.innerHTML=back()+`
+ <div class="title" style="font-size:28px">⚔️ 대결</div>
+ <div class="card center small">같은 주문을 90초 동안 누가 더 잘 끓이나!<br>4성 이상 만들면 방해 게이지 충전 😈</div>
+ <button id="v1">🤖 컴퓨터와 대결</button>
+ <button id="v2">🎲 랜덤 상대 찾기 (온라인)</button>
+ <button id="v3">🤝 친구와 대결 (방 만들기)</button>
+ <button id="v4" class="alt">🔑 친구 코드 입력</button>`;
+ $('#bk').onclick=menu;
+ $('#v1').onclick=()=>startGame('battle',{bot:true});
+ $('#v2').onclick=randomMatch;
+ $('#v3').onclick=hostFriend;
+ $('#v4').onclick=()=>{
+  app.innerHTML=back()+`<div class="title" style="font-size:28px">코드 입력</div><input id="cd" type="tel" maxlength="4" placeholder="4자리 숫자"><button id="go">입장</button>`;
+  $('#bk').onclick=battleMenu;
+  $('#go').onclick=()=>{const c=$('#cd').value.trim();if(c.length===4)joinFriend(c)};
+ };
+}
+function waitScreen(msg){
+ app.innerHTML=`<div class="title">🔎</div><div class="card center" id="wm">${msg}</div><button id="cx" class="alt">취소</button>`;
+ $('#cx').onclick=()=>{cancelled=true;destroyCur();battleMenu()};
+}
+function noPeer(){if(typeof Peer==='undefined'){waitScreen('온라인 기능을 불러오지 못했어요. 인터넷 연결을 확인하세요.');return true}return false}
+function matched(res){
+ if(NET)return;
+ CUR.filter(p=>p!==res.peer).forEach(p=>{try{p.destroy()}catch(e){}});CUR=[];
+ NET=res;
+ res.conn.on('data',onNet);
+ res.conn.on('close',()=>{if(G&&!G.ended&&G.mode==='battle'){G.oppLeft=true;endGame()}});
+ startGame('battle',{seed:res.seed,online:true});
+}
+function onNet(m){
+ if(!G||!m)return;
+ if(m.t==='score')G.opp=m.s;
+ if(m.t==='final')G.oppFinal=m.s;
+ if(m.t==='quit'){G.oppLeft=true;if(!G.ended)endGame()}
+ if(m.t==='sab'&&!G.ended){fx('😈 상대의 방해!','bad');randomSabotage()}
+}
+function trySlot(slot){return new Promise(res=>{
+ const id='ramenq1-'+slot;let done=false;
+ const fin=v=>{if(!done){done=true;res(v)}};
+ const p=new Peer(id);CUR.push(p);
+ p.on('open',()=>{
+  p.on('connection',c=>{
+   c.on('open',()=>{
+    if(done||cancelled){c.close();return}
+    const seed=Math.random()*1e9|0;
+    c.send({t:'start',seed});
+    fin({peer:p,conn:c,role:'host',seed});
+   });
+  });
+  setTimeout(()=>{if(!done){try{p.destroy()}catch(e){}fin(null)}},9000);
+ });
+ p.on('error',e=>{
+  if(done)return;
+  if(e.type==='unavailable-id'){
+   const g=new Peer();CUR.push(g);
+   g.on('open',()=>{
+    const c=g.connect(id,{reliable:true});
+    const to=setTimeout(()=>{try{g.destroy()}catch(x){}fin(null)},5000);
+    c.on('data',m=>{if(m&&m.t==='start'&&!done){clearTimeout(to);fin({peer:g,conn:c,role:'guest',seed:m.seed})}});
+   });
+   g.on('error',()=>{try{g.destroy()}catch(x){}fin(null)});
+  }else{try{p.destroy()}catch(x){}fin(null)}
+ });
+})}
+async function randomMatch(){
+ cancelled=false;
+ if(noPeer())return;
+ waitScreen('상대를 찾는 중… (최대 약 1분)');
+ for(let k=0;k<3&&!cancelled;k++)for(let s=0;s<3&&!cancelled;s++){
+  const r=await trySlot(s);
+  if(r){if(!cancelled)matched(r);return}
+ }
+ if(!cancelled&&$('#wm'))$('#wm').textContent='상대를 찾지 못했어요. 잠시 후 다시 하거나 컴퓨터와 대결해 보세요!';
+}
+function hostFriend(){
+ cancelled=false;
+ if(noPeer())return;
+ const code=String(1000+Math.floor(Math.random()*9000));
+ waitScreen(`친구에게 이 코드를 알려주세요<div class="title">${code}</div>친구가 들어오길 기다리는 중…`);
+ const p=new Peer('ramenf1-'+code);CUR.push(p);
+ p.on('open',()=>p.on('connection',c=>c.on('open',()=>{
+  if(cancelled)return;
+  const seed=Math.random()*1e9|0;
+  c.send({t:'start',seed});
+  matched({peer:p,conn:c,role:'host',seed});
+ })));
+ p.on('error',()=>{if($('#wm'))$('#wm').textContent='연결 오류가 났어요. 다시 시도해 주세요.'});
+}
+function joinFriend(code){
+ cancelled=false;
+ if(noPeer())return;
+ waitScreen('접속 중…');
+ const g=new Peer();CUR.push(g);
+ g.on('open',()=>{
+  const c=g.connect('ramenf1-'+code,{reliable:true});
+  const to=setTimeout(()=>{if($('#wm'))$('#wm').textContent='방을 찾지 못했어요. 코드를 확인하세요.'},7000);
+  c.on('data',m=>{if(m&&m.t==='start'){clearTimeout(to);matched({peer:g,conn:c,role:'guest',seed:m.seed})}});
+ });
+ g.on('error',()=>{if($('#wm'))$('#wm').textContent='연결 오류가 났어요.'});
+}
+
+/* ---------- 게임 상태 ---------- */
+function resetPot(P,ord){
+ Object.assign(P,{phase:ord?'water':'idle',ord:ord||null,water:0,pour:false,temp:20,d:0,heat:1,foam:0,boil:0,early:false,tops:[],
+  wS:0,n1:0,n2:0,dS:0,tS:0,tm:null,out:false,outTaps:0,fireT:0,fireTaps:0,flash:'',flt:0,burnt:false});
+}
+function startGame(mode,o={}){
+ bgmStop();
+ const seed=o.seed||(Math.random()*1e9|0);
+ const n=mode==='mission'?1:(save.stove?3:2);
+ G={mode,score:0,earned:0,served:0,strikes:0,combo:0,sab:0,lost:0,opp:0,oppFinal:null,oppLeft:false,timeLeft:null,elapsed:0,
+  rng:mk(seed),rng2:mk(seed+7919),bot:!!o.bot,botT:16,botSabT:22,botMul:1,online:!!o.online,mi:o.mi||0,ended:false,wait:0,
+  queue:[],oid:1,spawnT:0,evT:12,rush:false,sel:0,pots:[],warnT:0};
+ for(let i=0;i<n;i++){const P={};resetPot(P,null);G.pots.push(P)}
+ if(mode==='time'||mode==='battle')G.timeLeft=90;
+ if(mode==='mission')G.timeLeft=MISSIONS[G.mi].lim||null;
+ paused=false;ctlKey='';
+ buildCookUI();
+ if(mode==='mission'){
+  G.queue.push({id:G.oid++,o:Object.assign({flag:''},MISSIONS[G.mi]),pat:1e9,max:1e9,taken:false,pot:-1});
+ }else{
+  spawnOrder();spawnOrder();G.spawnT=spawnInterval();
+ }
+ bgmStart();
+}
+function spawnInterval(){
+ if(G.mode==='biz')return Math.max(7,14-G.served*.25);
+ return G.rush?4:Math.max(5.5,9-G.elapsed*.04);
+}
+function spawnOrder(r,force){
+ const o=genOrder(r||G.rng,force);
+ if(G.queue.filter(q=>!q.taken).length>=4)return false;
+ const pat=o.flag==='vip'?60:o.flag==='rush'?26:(G.mode==='biz'?Math.max(38,66-G.served*1.2):60);
+ G.queue.push({id:G.oid++,o,pat,max:pat,taken:false,pot:-1});
+ return true;
+}
+function pickPot(fn){
+ const c=G.pots.map((P,i)=>[P,i]).filter(x=>fn(x[0]));
+ return c.length?c[Math.random()*c.length|0]:null;
+}
+function applyEvent(kind){
+ if(kind==='out'){
+  const x=pickPot(P=>(P.phase==='boil'||P.phase==='cook')&&!P.out);if(!x)return false;
+  x[0].out=true;x[0].outTaps=0;fx('💨 불이 꺼졌어요!','bad');shake();beep(200,.2,'sawtooth');return true;
+ }
+ if(kind==='fire'){
+  const x=pickPot(P=>P.phase==='cook'&&!P.fireT);if(!x)return false;
+  x[0].fireT=6;x[0].fireTaps=0;fx('🔥 불났다!! 소화하세요','bad');shake();beep(120,.4,'sawtooth');return true;
+ }
+ if(kind==='vip'){
+  if(spawnOrder(G.rng2,'vip')){fx('👑 VIP 손님 등장!','big');beep(1000,.2,'triangle');return true}return false;
+ }
+ if(kind==='rush'){
+  if(spawnOrder(G.rng2,'rush')){fx('⚡ 급한 손님!','bad');beep(700,.15);return true}return false;
+ }
+ return false;
+}
+function randomSabotage(){
+ const ks=['out','fire','rush'].sort(()=>Math.random()-.5);
+ for(const k of ks){if(applyEvent(k))return}
+}
+function expire(q){
+ G.queue=G.queue.filter(x=>x!==q);
+ if(q.taken&&G.pots[q.pot]&&G.pots[q.pot].ord===q)resetPot(G.pots[q.pot],null);
+ G.combo=0;G.lost++;
+ fx('😡 손님이 떠났어요','bad');shake();beep(150,.3,'sawtooth');
+ if(G.mode==='biz'){G.strikes++;if(G.strikes>=3)endGame()}
+}
+
+/* ---------- 조리 로직 ---------- */
+function startTm(P,kind){
+ P.phase=kind;
+ P.tm={pos:0,dir:1,sp:kind==='noodle'?110:150,c:25+Math.random()*50};
+ beep(kind==='noodle'?500:650,.06);
+}
+function moveTm(P,dt){
+ const t=P.tm;if(!t)return;
+ t.pos+=t.dir*t.sp*dt;
+ if(t.pos>100){t.pos=100;t.dir=-1}
+ if(t.pos<0){t.pos=0;t.dir=1}
+}
+function tapTm(P){
+ if(!P||!P.tm||(P.phase!=='noodle'&&P.phase!=='soup'))return;
+ const dist=Math.abs(P.tm.pos-P.tm.c);
+ const q=dist<=5?'perfect':dist<=11?'good':dist<=20?'ok':'miss';
+ const pts={perfect:10,good:7,ok:4,miss:0}[q];
+ const label={perfect:['PERFECT!','big'],good:['GOOD!','good'],ok:['OK','' ],miss:['MISS…','bad']}[q];
+ fx(label[0],label[1]);
+ beep({perfect:1200,good:900,ok:600,miss:200}[q],.1,q==='miss'?'sawtooth':'triangle');
+ if(q==='miss')shake();
+ if(P.phase==='noodle'){P.n1=pts;startTm(P,'soup')}
+ else{P.n2=pts;P.phase='cook';P.tm=null}
+ ctlKey='';
+}
+function flashP(P,t,sec=1.8){P.flash=t;P.flt=sec}
+function stepPot(P,dt){
+ if(P.flt>0){P.flt-=dt;if(P.flt<=0)P.flash=''}
+ const ph=P.phase;
+ if(ph==='idle'||ph==='top')return;
+ const r=RAMEN[P.ord.o.rm];
+ if(ph==='water'){if(P.pour)P.water=Math.min(100,P.water+45*dt)}
+ else if(ph==='boil'){
+  if(P.out)P.temp=Math.max(20,P.temp-8*dt);
+  else P.temp=Math.min(100,P.temp+30*dt*(1.3-P.water/100));
+  if(P.temp>=100)startTm(P,'noodle');
+ }else if(ph==='noodle'||ph==='soup'){moveTm(P,dt)}
+ else if(ph==='cook'){
+  if(P.out){P.foam=Math.max(0,P.foam-22*dt)}
+  else{
+   P.d+=13.3*r.spd*[.55,1,1.6][P.heat]*(P.fireT>0?2:1)*dt;
+   if(P.heat===2)P.foam+=32*dt;else P.foam=Math.max(0,P.foam-(P.heat===1?10:22)*dt);
+   if(P.foam>=100){P.foam=0;P.boil++;flashP(P,'💥 끓어 넘쳤어요!');fx('💥 끓어 넘침!','bad');shake();beep(180,.25,'sawtooth')}
+  }
+  if(P.fireT>0){P.fireT-=dt;if(P.fireT<=0){P.fireT=0;P.d=115;flashP(P,'🔥 다 탔어요!')}}
+  if(P.d>=115){P.d=115;serve(P,true)}
+ }
+}
+function serve(P,burnt){
+ const t=DON[P.ord.o.dn].t;
+ let n=burnt?0:40-Math.abs(P.d-t)*1.8;
+ n-=P.boil*6;if(P.early)n-=10;
+ P.dS=Math.max(0,Math.min(40,n));
+ P.burnt=burnt;P.phase='top';P.out=false;P.fireT=0;
+ if(burnt){flashP(P,'🔥 다 타버렸어요!',2.5);fx('🔥 탔다!!','bad');shake()}
+ else if(Math.abs(P.d-t)<=2.5&&!P.boil){fx('🎯 익힘 PERFECT!','big')}
+ beep(700,.1);ctlKey='';
+}
+function finishBowl(i){
+ const P=G.pots[i],q=P.ord,o=q.o;let miss=0;
+ o.tops.forEach(x=>{if(!P.tops.includes(x))miss++});
+ P.tops.forEach(x=>{if(!o.tops.includes(x))miss++});
+ P.tS=Math.max(0,20-miss*7);
+ const wS=Math.max(0,20-Math.abs(P.water-WT)*.8);
+ const S={w:Math.round(wS),t:P.n1+P.n2,d:Math.round(P.dS),tp:P.tS,boil:P.boil,early:P.early,burnt:P.burnt};
+ const total=Math.round(wS+P.n1+P.n2+P.dS+P.tS);
+ const st=total>=90?5:total>=75?4:total>=60?3:total>=40?2:1;
+ const flagMul=o.flag==='vip'?3:o.flag==='rush'?2:1;
+ const cm=1+Math.min(G.combo,5)*.1;
+ const pts=Math.round(total*cm*(G.rush?2:1)*flagMul);
+ G.queue=G.queue.filter(x=>x!==q);
+ resetPot(P,null);G.served++;ctlKey='';
+ if(st>=4)G.combo++;else if(st<=2)G.combo=0;
+ beep(st>=3?880:220,.2,'triangle');
+ const m=G.mode;
+ if(m==='mission'){
+  const clear=st>=3;
+  if(clear&&(save.missions[G.mi]||0)<st){save.missions[G.mi]=st}
+  if(clear)save.coins+=15;
+  persist();paused=true;
+  if(clear)confetti(30);
+  const btns=[];
+  if(clear&&G.mi<MISSIONS.length-1)btns.push(['다음 미션',()=>startGame('mission',{mi:G.mi+1})]);
+  btns.push([clear?'다시 하기':'다시 도전',()=>startGame('mission',{mi:G.mi}),btns.length?'alt':'']);
+  btns.push(['미션 목록',missionList,'alt']);
+  ov(`<div style="font-size:22px">${clear?'🎉 클리어!':'😢 아쉬워요 (별 3개 필요)'}</div>`+breakdown(total,st,S)+(clear?'<div>💰 +15</div>':''),btns);
+  return;
+ }
+ fx(stars(st)+(st===5?' 🤩':''),st===5?'big':st>=3?'good':'bad');
+ setTimeout(()=>fx(`+${pts}${flagMul>1?' (x'+flagMul+')':''}${G.rush?' 러시x2':''}`,'good'),180);
+ if(st===5)confetti(26);
+ if(S.boil||S.burnt)shake();
+ if(m==='biz'){
+  const coin=Math.round((st*8+(st===5?10:0))*flagMul*cm);
+  G.earned+=coin;save.coins+=coin;persist();
+  if(st<=1){G.strikes++;fx('❤️ 손님이 화났어요','bad');if(G.strikes>=3){endGame();return}}
+ }else{
+  G.score+=pts;
+  if(m==='battle'){
+   netSend({t:'score',s:G.score});
+   if(st>=4&&G.sab<3){G.sab++;fx('😈 방해 충전!','good')}
+  }
+ }
+}
+function breakdown(total,st,S){
+ return `<div class="stars">${stars(st)}</div><div style="font-size:20px">${total}점 ${COMMENT[st]}</div>
+ <div class="small" style="opacity:1">물 ${S.w}/20 · 타이밍 ${S.t}/20 · 익힘 ${S.d}/40 · 토핑 ${S.tp}/20${S.boil?' · 넘침 '+S.boil+'번':''}${S.early?' · 덜 끓임':''}${S.burnt?' · 탐':''}</div>`;
+}
+
+/* ---------- 조리 화면 ---------- */
+let ctlKey='';
+function buildCookUI(){
+ let pots='';
+ G.pots.forEach((P,i)=>{
+  pots+=`<div class="pc" data-i="${i}"><div class="pi"></div><div class="pl">냄비${i+1}</div><div class="pw"><div class="water"></div><div class="mk"></div><div class="noodle">🍜</div></div><div class="fl">🔥</div><div class="ps">대기</div></div>`;
+ });
+ app.innerHTML=`
+ <div class="top"><button id="qt" class="alt">✕</button><div id="hud"></div><button id="sab" class="alt" style="display:none">😈</button></div>
+ <div id="queue"></div>
+ <div id="pots">${pots}</div>
+ <div class="g" id="grow"><span id="gl">물</span><div class="bar"><i id="gf"></i><b id="gt"></b></div></div>
+ <div class="g" id="g2"><span>넘침</span><div class="bar"><i id="gf2" class="red"></i></div></div>
+ <div class="tmw" id="tmw"><span id="tml">타이밍</span><div class="bar tm"><u class="zo" id="zo"></u><u class="zg" id="zg"></u><u class="zp" id="zp"></u><em id="tmk"></em></div></div>
+ <div class="hint" id="hint"></div>
+ <div class="col" id="ctl" style="margin-top:0"></div>`;
+ app.querySelectorAll('.pc').forEach(el=>{
+  el.querySelector('.pw').style.background=POTS[save.pot].c+'55';
+  el.onclick=()=>{G.sel=+el.dataset.i;ctlKey='';renderCtl()};
+ });
+ $('#qt').onclick=()=>{
+  paused=true;
+  ov(`<div style="font-size:20px">그만할까요?</div>`,[['계속하기',()=>{closeOv();paused=false}],['나가기',()=>{if(G&&G.mode==='battle')netSend({t:'quit'});menu()},'alt']]);
+ };
+ $('#sab').onclick=()=>{
+  if(!G||G.sab<=0||G.ended)return;
+  G.sab--;beep(300,.2,'sawtooth');
+  if(G.bot){G.botMul=.5;fx('😈 방해 성공!','good')}
+  else{netSend({t:'sab'});fx('😈 방해 발사!','good')}
+ };
+ renderCtl(true);
+}
+function renderCtl(force){
+ const el=$('#ctl');if(!el||!G)return;
+ const P=G.pots[G.sel];
+ const key=[G.sel,P.phase,P.out,P.outTaps,P.fireT>0,P.fireTaps,P.heat,P.tops.join(''),P.ord?P.ord.id:0].join('|');
+ if(!force&&key===ctlKey)return;
+ ctlKey=key;
+ let h='';
+ if(P.fireT>0)h+=`<button id="ex" class="hot">🧯 소화! 연타 (${P.fireTaps}/5)</button>`;
+ if(P.out)h+=`<button id="rl" class="hot">🔥 불 다시 켜기 연타 (${P.outTaps}/5)</button>`;
+ const ph=P.phase;
+ if(ph==='idle')h+=`<div class="card center">주문을 기다리는 중…<br><small>다른 냄비를 눌러 보세요</small></div>`;
+ else if(ph==='water')h+=`<button id="pour">💧 꾹 눌러서 물 붓기</button><button id="nx" class="alt">물 다 부었어요 →</button>`;
+ else if(ph==='boil')h+=`<button id="early" class="alt">⏩ 미리 넣기 (감점)</button>`;
+ else if(ph==='noodle')h+=`<button id="tp">🍜 면 넣기! 탭</button>`;
+ else if(ph==='soup')h+=`<button id="tp">🧂 스프 넣기! 탭</button>`;
+ else if(ph==='cook')h+=`<div class="row"><button data-h="0" class="${P.heat===0?'on':'alt'}">약불</button><button data-h="1" class="${P.heat===1?'on':'alt'}">중불</button><button data-h="2" class="${P.heat===2?'on':'alt'}">강불</button></div><button id="srv">🥣 그릇에 담기</button>`;
+ else if(ph==='top')h+=`<div class="row" style="flex-wrap:wrap">${TOP.map((t,i)=>`<button data-t="${i}" class="${P.tops.includes(i)?'on':'alt'}" style="flex:1 1 40%">${t.e} ${t.n}</button>`).join('')}</div><button id="fin">✅ 완성!</button>`;
+ el.innerHTML=h;
+ const cur=()=>G.pots[G.sel];
+ const ex=$('#ex');if(ex)ex.onpointerdown=e=>{e.preventDefault();const p=cur();p.fireTaps++;beep(500+p.fireTaps*80,.05);if(p.fireTaps>=5){p.fireT=0;fx('🧯 진화 완료!','good')}ctlKey='';renderCtl()};
+ const rl=$('#rl');if(rl)rl.onpointerdown=e=>{e.preventDefault();const p=cur();p.outTaps++;beep(400+p.outTaps*80,.05);if(p.outTaps>=5){p.out=false;fx('🔥 점화!','good')}ctlKey='';renderCtl()};
+ const pz=$('#pour');
+ if(pz){
+  const on=e=>{e.preventDefault();cur().pour=true},off=()=>{cur().pour=false};
+  pz.onpointerdown=on;pz.onpointerup=off;pz.onpointerleave=off;pz.onpointercancel=off;
+  $('#nx').onclick=()=>{const p=cur();p.pour=false;p.wS=0;p.phase='boil';beep(500);ctlKey='';renderCtl()};
+ }
+ const ea=$('#early');
+ if(ea)ea.onclick=()=>{const p=cur();p.early=true;p.n1=0;flashP(p,'😅 덜 끓였어요!');startTm(p,'soup');ctlKey='';renderCtl()};
+ const tp=$('#tp');if(tp)tp.onpointerdown=e=>{e.preventDefault();tapTm(cur());renderCtl()};
+ el.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{cur().heat=+b.dataset.h;beep(400+cur().heat*100,.05);ctlKey='';renderCtl()});
+ const sv=$('#srv');if(sv)sv.onclick=()=>{serve(cur(),false);renderCtl()};
+ el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{
+  const p=cur(),i=+b.dataset.t,k=p.tops.indexOf(i);
+  if(k>=0)p.tops.splice(k,1);else p.tops.push(i);
+  beep(900,.05);ctlKey='';renderCtl();
+ });
+ const fn=$('#fin');if(fn)fn.onclick=()=>{finishBowl(G.sel);renderCtl()};
+}
+function cardHtml(q){
+ const o=q.o,r=RAMEN[o.rm];
+ return `<div class="e">${r.e}${o.flag==='vip'?'👑':o.flag==='rush'?'⚡':''}</div><div>${DON[o.dn].n}</div><div>${o.tops.length?o.tops.map(i=>TOP[i].e).join(''):'·'}</div><div class="tg"></div><div class="pb"><i></i></div>`;
+}
+function renderQueue(){
+ const box=$('#queue');if(!box)return;
+ const ids=new Set(G.queue.map(q=>String(q.id)));
+ [...box.children].forEach(c=>{if(!ids.has(c.dataset.id))c.remove()});
+ G.queue.forEach(q=>{
+  let el=box.querySelector(`[data-id="${q.id}"]`);
+  if(!el){el=document.createElement('div');el.className='qc '+(q.o.flag||'');el.dataset.id=q.id;el.innerHTML=cardHtml(q);box.appendChild(el)}
+  const p=Math.max(0,Math.min(1,q.pat/q.max));
+  el.querySelector('i').style.width=(p*100)+'%';
+  el.classList.toggle('low',p<.3&&q.max<1e8);
+  el.querySelector('.tg').textContent=q.taken?'🍳'+(q.pot+1):'';
+ });
+}
+function needsAttention(P){
+ if(P.out||P.fireT>0)return true;
+ const ph=P.phase;
+ if(ph==='noodle'||ph==='soup'||ph==='top')return true;
+ if(ph==='cook'&&Math.abs(P.d-DON[P.ord.o.dn].t)<=6)return true;
+ return false;
+}
+function updateUI(){
+ if(!G||!$('#pots'))return;
+ let danger=false;
+ const cards=app.querySelectorAll('.pc');
+ G.pots.forEach((P,i)=>{
+  const el=cards[i];if(!el)return;
+  const ph=P.phase,ord=P.ord;
+  const w=el.querySelector('.water');
+  w.style.height=P.water+'%';
+  w.style.background=(ph==='cook'||ph==='top')&&ord?RAMEN[ord.o.rm].c:'#6ec6ff';
+  const nd=el.querySelector('.noodle');
+  nd.style.opacity=(ph==='cook'||ph==='top')?1:0;
+  nd.textContent=P.burnt?'🔥':(ord?RAMEN[ord.o.rm].e:'🍜');
+  const fl=el.querySelector('.fl');
+  const lit=(ph==='boil'||ph==='cook'||ph==='noodle'||ph==='soup')&&!P.out;
+  fl.style.opacity=lit?1:0;
+  fl.style.transform=`scale(${ph==='cook'?[.7,1,1.4][P.heat]:1})`;
+  el.querySelector('.pw').classList.toggle('shake',ph==='cook'&&P.foam>70);
+  el.querySelector('.pi').textContent=P.fireT>0?'🔥':P.out?'💨':'';
+  el.querySelector('.ps').textContent=ord?`${RAMEN[ord.o.rm].e}${DON[ord.o.dn].n} · ${PHASE_TXT[ph]}`:'대기';
+  el.classList.toggle('sel',i===G.sel);
+  el.classList.toggle('alert',P.out||P.fireT>0);
+  el.classList.toggle('need',ph!=='idle'&&needsAttention(P)&&!(P.out||P.fireT>0));
+  if(P.foam>75||P.fireT>0||P.out)danger=true;
+  if(P.foam>85&&G.warnT<=0){beep(1200,.08,'square',.06);G.warnT=.6}
+ });
+ const vg=$('#vig');if(vg)vg.classList.toggle('on',danger);
+ // 선택된 냄비의 게이지
+ const P=G.pots[G.sel];if(!P)return;
+ const ph=P.phase,gl=$('#gl'),gf=$('#gf'),gt=$('#gt');
+ const showTm=(ph==='noodle'||ph==='soup')&&P.tm;
+ $('#tmw').style.display=showTm?'flex':'none';
+ $('#grow').style.display=showTm?'none':'flex';
+ $('#g2').style.visibility=ph==='cook'?'visible':'hidden';
+ if(showTm){
+  const c=P.tm.c;
+  const set=(id,hw)=>{const z=$(id);z.style.left=(c-hw)+'%';z.style.width=(hw*2)+'%'};
+  set('#zo',20);set('#zg',11);set('#zp',5);
+  $('#tmk').style.left=P.tm.pos+'%';
+  $('#tml').textContent=ph==='noodle'?'면':'스프';
+ }
+ if(ph==='water'){gl.textContent='물';gf.style.width=P.water+'%';gt.style.display='block';gt.style.left=WT+'%'}
+ else if(ph==='boil'){gl.textContent='온도';gf.style.width=P.temp+'%';gt.style.display='block';gt.style.left='100%'}
+ else if(ph==='cook'){gl.textContent='익힘';gf.style.width=(P.d/1.2)+'%';gt.style.display='block';gt.style.left=(DON[P.ord.o.dn].t/1.2)+'%';$('#gf2').style.width=P.foam+'%'}
+ else{gl.textContent='';gf.style.width='0';gt.style.display='none'}
+ let hint='';
+ if(P.fireT>0)hint='🔥 불이 났어요! 연타로 소화!';
+ else if(P.out)hint='💨 불이 꺼졌어요! 연타로 다시 켜세요';
+ else if(P.flash)hint=P.flash;
+ else if(ph==='idle')hint='주문을 기다리는 중…';
+ else if(ph==='water')hint='점선까지 물을 부어 주세요 (꾹 누르기)';
+ else if(ph==='boil')hint='물이 끓기를 기다려요…';
+ else if(ph==='noodle')hint='초록 구간에서 탭! 가운데일수록 PERFECT';
+ else if(ph==='soup')hint='스프도 초록 구간에서 탭!';
+ else if(ph==='cook')hint='빨간 표시에 맞춰 익으면 담으세요! 강불은 넘쳐요';
+ else if(ph==='top')hint='주문한 토핑을 올려 주세요';
+ $('#hint').textContent=hint;
+}
+function renderHud(){
+ const h=$('#hud');if(!h||!G)return;
+ const tl=G.timeLeft!=null?`⏱${Math.ceil(G.timeLeft)}${G.rush?'🔥':''}`:'';
+ const cb=G.combo>=2?` 🔥x${G.combo}`:'';
+ if(G.mode==='biz')h.textContent=`💰${G.earned} · 👥${G.served} · ❤️${3-G.strikes}${cb}`;
+ else if(G.mode==='time')h.textContent=`${tl} · ${G.score}점${cb}`;
+ else if(G.mode==='mission')h.textContent=`미션 ${G.mi+1} ${tl}`;
+ else h.textContent=`${tl} 나 ${G.score}:${G.oppFinal!=null?G.oppFinal:G.opp} 상대${cb}`;
+ const sb=$('#sab');
+ if(sb){sb.style.display=(G.mode==='battle'&&G.sab>0)?'block':'none';sb.textContent='😈'+G.sab}
+}
+function ov(html,btns){
+ closeOv();
+ const d=document.createElement('div');d.className='ov';d.id='ov';
+ d.innerHTML=`<div class="card box">${html}<div class="col">${btns.map((b,i)=>`<button data-i="${i}" class="${b[2]||''}">${b[0]}</button>`).join('')}</div></div>`;
+ app.appendChild(d);
+ d.querySelectorAll('button').forEach(b=>b.onclick=()=>btns[b.dataset.i][1]());
+}
+function closeOv(){const o=$('#ov');if(o)o.remove()}
+
+/* ---------- 루프 ---------- */
+function loop(t){
+ const dt=Math.min(.05,(t-last)/1000||0);last=t;
+ if(G&&!paused&&!G.ended)tick(dt);
+ requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+function tick(dt){
+ G.elapsed+=dt;G.warnT-=dt;
+ if(G.timeLeft!=null){G.timeLeft-=dt;if(G.timeLeft<=0){G.timeLeft=0;endGame();return}}
+ if((G.mode==='time'||G.mode==='battle')&&G.timeLeft<=15&&!G.rush){
+  G.rush=true;fx('🔥 러시 타임! 점수 2배!','big');shake();beep(900,.3,'sawtooth');
+ }
+ if(G.mode!=='mission'){
+  G.spawnT-=dt;
+  if(G.spawnT<=0){spawnOrder();G.spawnT=spawnInterval()}
+  G.evT-=dt;
+  if(G.evT<=0){
+   const k=G.rng2();
+   const ok=applyEvent(k<.4?'out':k<.8?'fire':'vip');
+   G.evT=ok?(10+G.rng2()*10):3;
+  }
+  for(const q of G.queue.slice()){
+   q.pat-=dt;
+   if(q.pat<=0){expire(q);if(G.ended)return}
+  }
+ }
+ if(G.bot){
+  G.botT-=dt;
+  if(G.botT<=0){G.opp+=Math.round((55+Math.random()*40)*G.botMul);G.botMul=1;G.botT=12+Math.random()*9}
+  G.botSabT-=dt;
+  if(G.botSabT<=0){G.botSabT=20+Math.random()*12;fx('😈 상대의 방해!','bad');randomSabotage()}
+ }
+ G.pots.forEach(P=>stepPot(P,dt));
+ // 빈 냄비에 주문 배정
+ G.pots.forEach((P,i)=>{
+  if(P.phase!=='idle')return;
+  const q=G.queue.find(x=>!x.taken);
+  if(!q)return;
+  q.taken=true;q.pot=i;resetPot(P,q);
+  if(G.pots[G.sel].phase==='idle'||G.sel===i){G.sel=i}
+  ctlKey='';
+ });
+ renderHud();renderQueue();updateUI();renderCtl();
+}
+
+/* ---------- 종료 ---------- */
+function endGame(){
+ if(!G||G.ended)return;
+ G.ended=true;paused=true;bgmStop();
+ const v=$('#vig');if(v)v.classList.remove('on');
+ const m=G.mode;
+ if(m==='biz'){
+  const nb=G.earned>save.best.biz;if(nb)save.best.biz=G.earned;persist();
+  ov(`<div style="font-size:24px">🏪 영업 종료</div><div>손님 ${G.served}명 · 💰${G.earned}${nb?'<br>🎉 최고기록!':''}</div>`,[['다시 하기',()=>startGame('biz')],['메뉴',menu,'alt']]);
+ }else if(m==='time'){
+  const nb=G.score>save.best.time;if(nb)save.best.time=G.score;
+  const coin=Math.round(G.score/10);save.coins+=coin;persist();
+  if(nb)confetti(30);
+  ov(`<div style="font-size:24px">⏱️ 시간 끝!</div><div>${G.score}점 · 그릇 ${G.served}개 · 💰+${coin}${nb?'<br>🎉 최고기록!':''}</div>`,[['다시 하기',()=>startGame('time')],['메뉴',menu,'alt']]);
+ }else if(m==='mission'){
+  ov(`<div style="font-size:24px">⏰ 시간 초과!</div>`,[['다시 도전',()=>startGame('mission',{mi:G.mi})],['미션 목록',missionList,'alt']]);
+ }else if(m==='battle'){
+  netSend({t:'final',s:G.score});
+  G.wait=0;waitOpp();
+ }
+}
+function waitOpp(){
+ if(!G||!G.ended)return;
+ const ready=G.bot||G.oppFinal!=null||G.oppLeft||G.wait>8;
+ if(!ready){
+  ov(`<div style="font-size:20px">상대 결과를 기다리는 중…</div>`,[]);
+  G.wait+=.5;setTimeout(waitOpp,500);return;
+ }
+ const opp=G.oppFinal!=null?G.oppFinal:G.opp;
+ const win=G.oppLeft||G.score>opp,tie=!G.oppLeft&&G.score===opp;
+ const coin=win?50:tie?25:15;save.coins+=coin;persist();
+ if(win)confetti(30);
+ const again=G.bot?()=>startGame('battle',{bot:true}):battleMenu;
+ ov(`<div style="font-size:26px">${win?'🏆 승리!':tie?'🤝 무승부':'😢 패배'}</div>
+  <div>나 ${G.score} : ${opp} 상대${G.oppLeft?'<br>(상대가 나갔어요)':''}</div><div>💰 +${coin}</div>`,
+  [['한 판 더',again],['메뉴',menu,'alt']]);
+ if(!G.bot)closeNet();
+}
+
+menu();
+</script>
+</body>
+</html>
